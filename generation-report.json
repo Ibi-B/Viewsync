@@ -4,56 +4,56 @@
   "expired_snapshots": [],
   "fetch_failure_count": 0,
   "fetch_failures": [],
-  "generated_at": "2026-12-08T18:36:56.837261+00:00",
+  "generated_at": "2026-12-09T11:32:58.428944+00:00",
   "publication_sizes": {
     "files_over_limit": [],
-    "json_file_count": 586,
+    "json_file_count": 618,
     "limit_bytes": 4194304,
-    "maximum_file": "details/parts/20cf2dbef4cc0a0c2b697f110dd6e8b8a6d8a9db3748850c691cb3b27a7cb5c3.json",
-    "maximum_file_bytes": 3361478,
-    "total_bytes": 148815578
+    "maximum_file": "details/parts/d27bd20df4dcacbaf56f1fb2dfea749e3f5c8d7648056a02c63f4432c7a9b810.json",
+    "maximum_file_bytes": 3361874,
+    "total_bytes": 151419705
   },
   "restore_error_count": 0,
   "restore_errors": [],
   "snapshot_count": 6,
   "snapshot_inventory": [
     {
-      "fetched_at": "2026-12-08T18:36:56.837261+00:00",
+      "fetched_at": "2026-12-09T11:32:58.428944+00:00",
       "item_count": 100,
       "list_id": "new_movies",
       "provider_id": "tmdb",
       "request_id": "new_movies"
     },
     {
-      "fetched_at": "2026-12-08T18:36:56.837261+00:00",
+      "fetched_at": "2026-12-09T11:32:58.428944+00:00",
       "item_count": 100,
       "list_id": "new_series",
       "provider_id": "tmdb",
       "request_id": "new_series"
     },
     {
-      "fetched_at": "2026-12-08T18:36:56.837261+00:00",
+      "fetched_at": "2026-12-09T11:32:58.428944+00:00",
       "item_count": 100,
       "list_id": "popular_movies",
       "provider_id": "tmdb",
       "request_id": "popular_movies"
     },
     {
-      "fetched_at": "2026-12-08T18:36:56.837261+00:00",
+      "fetched_at": "2026-12-09T11:32:58.428944+00:00",
       "item_count": 100,
       "list_id": "popular_series",
       "provider_id": "tmdb",
       "request_id": "popular_series"
     },
     {
-      "fetched_at": "2026-12-08T18:36:56.837261+00:00",
+      "fetched_at": "2026-12-09T11:32:58.428944+00:00",
       "item_count": 100,
       "list_id": "upcoming_movies",
       "provider_id": "tmdb",
       "request_id": "upcoming_movies"
     },
     {
-      "fetched_at": "2026-12-08T18:36:56.837261+00:00",
+      "fetched_at": "2026-12-09T11:32:58.428944+00:00",
       "item_count": 100,
       "list_id": "upcoming_series",
       "provider_id": "tmdb",
@@ -61,10 +61,10 @@
     }
   ],
   "tmdb_enrichment": {
-    "availability_records_refreshed": 556,
+    "availability_records_refreshed": 587,
     "availability_refresh_hours": 12,
     "detail_refresh_days": 30,
-    "detail_titles_refreshed": 556,
+    "detail_titles_refreshed": 587,
     "failed_items": 0,
     "hard_cache_limit_days": 150,
     "provider_discovery": {
@@ -90,7 +90,7 @@
     "stale_refresh_errors": [],
     "unavailable_availability_items": 0,
     "unavailable_detail_items": 0,
-    "unique_tmdb_titles": 556
+    "unique_tmdb_titles": 587
   },
   "tmdb_source_snapshot_retention": {
     "hard_cache_limit_days": 150,

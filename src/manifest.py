@@ -12,7 +12,7 @@ from typing import Any
 
 from .fetch import SourceSnapshot
 from .identity import resolve_identity
-from .merge_metadata import merge_item
+from .merge_metadata import age_ratings_by_region, merge_item
 from .rank import build_ranking, order_items
 from .state import snapshot_age_hours, snapshot_status
 
@@ -374,6 +374,11 @@ def build_release(
                 "release_date": item.get("release_date"),
                 "images": _images(item),
                 "metadata": _metadata(item),
+                **(
+                    {"_age_ratings": dict(item["_age_ratings"])}
+                    if isinstance(item.get("_age_ratings"), dict) and item["_age_ratings"]
+                    else {}
+                ),
                 "discovery_quality": _discovery_quality(item, media_type, now),
                 "details_path": detail_path,
                 "source_item_fetched_at": summary_fetched_at,
@@ -452,6 +457,9 @@ def build_release(
             "popularity": discovered.get("popularity"),
             "vote_count": discovered.get("vote_count"),
         }
+        age_ratings = age_ratings_by_region(media_type, tmdb_full)
+        if age_ratings:
+            item["_age_ratings"] = age_ratings
         detail_doc = _make_detail_document(media_id, media_type, item, source_item)
         detail_path = _detail_path(detail_doc)
         item_details.setdefault(detail_path, detail_doc)
@@ -529,17 +537,50 @@ def build_release(
             for raw in shelf.get("items", []):
                 tmdb_id = str(raw.get("tmdb_id") or "")
                 media_kind = str(raw.get("media_kind") or shelf.get("media_kind") or "")
-                details_entry = details_by_tmdb.get((media_kind, tmdb_id))
+                # Discover shelves are built before per-title enrichment.
+                # Join through the enriched item index using both media type
+                # and TMDB ID; the numeric TMDB ID alone is not unique.
+                shelf_key = (media_kind, tmdb_id)
+                details_entry = details_by_tmdb.get(shelf_key)
                 if details_entry is None:
-                    raise ValueError(
-                        f"Missing TMDB enrichment for provider shelf item {media_kind}:{tmdb_id}"
+                    # Keep an otherwise valid Discover card publishable when
+                    # enrichment is unavailable. This is deliberately local:
+                    # it creates a minimal detail document and makes no TMDB call.
+                    media_id = f"{media_kind}:tmdb:{tmdb_id}"
+                    source_item = {
+                        key: value
+                        for key, value in raw.items()
+                        if key not in {"details_path", "_age_ratings"}
+                    }
+                    source_item.update(
+                        id=tmdb_id,
+                        tmdb_id=tmdb_id,
+                        media_type=media_kind,
+                        tmdb_enrichment={},
                     )
-                media_id, item, _ = details_entry
-                detail_path = detail_paths_by_media_id.get((media_kind, media_id))
-                if detail_path is None:
-                    raise ValueError(
-                        f"Missing published detail path for {media_kind}:{media_id}"
+                    item = {
+                        "ids": {"tmdb": tmdb_id},
+                        "title": raw.get("title") or "",
+                        "year": raw.get("year"),
+                        "release_date": raw.get("release_date"),
+                        "images": raw.get("images") or {},
+                        "popularity": raw.get("popularity"),
+                        "vote_count": raw.get("vote_count"),
+                    }
+                    detail_doc = _make_detail_document(
+                        media_id, media_kind, item, source_item
                     )
+                    detail_path = _detail_path(detail_doc)
+                    item_details.setdefault(detail_path, detail_doc)
+                    detail_paths_by_media_id[(media_kind, media_id)] = detail_path
+                    details_by_tmdb[shelf_key] = (media_id, item, source_item)
+                else:
+                    media_id, item, _ = details_entry
+                    detail_path = detail_paths_by_media_id.get((media_kind, media_id))
+                    if detail_path is None:
+                        raise ValueError(
+                            f"Missing published detail path for {media_kind}:{media_id}"
+                        )
                 shelf_items.append({
                     "id": media_id,
                     "tmdb_id": tmdb_id,
@@ -560,6 +601,11 @@ def build_release(
                     ),
                     **_enrichment_freshness(item, {}),
                     "ids": item.get("ids", {"tmdb": tmdb_id}),
+                    **(
+                        {"_age_ratings": dict(item["_age_ratings"])}
+                        if isinstance(item.get("_age_ratings"), dict) and item["_age_ratings"]
+                        else {}
+                    ),
                 })
             if not shelf_items:
                 continue

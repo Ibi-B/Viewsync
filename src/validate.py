@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import re
 from typing import Any
 
 from .fetch import SourceSnapshot
@@ -77,6 +78,27 @@ def _validate_source_attribution(attribution: Any, context: str) -> None:
         _validate_positive_number(entry["weight"], f"{context} attribution weight")
 
 
+def _validate_age_ratings(value: Any, context: str) -> None:
+    if not isinstance(value, dict) or not value:
+        raise ValidationError(f"{context} age_ratings must be a non-empty object")
+    for region, rating in value.items():
+        if not isinstance(region, str) or re.fullmatch(r"[A-Z]{2}", region) is None:
+            raise ValidationError(f"{context} age_ratings has invalid region {region!r}")
+        if not isinstance(rating, str) or not rating.strip():
+            raise ValidationError(f"{context} age_ratings[{region}] must be a non-empty string")
+
+
+def _validate_item_age_ratings(item: dict[str, Any], context: str) -> None:
+    metadata = item.get("metadata")
+    if metadata is not None:
+        if not isinstance(metadata, dict):
+            raise ValidationError(f"{context} has invalid metadata")
+        if "age_ratings" in metadata:
+            _validate_age_ratings(metadata["age_ratings"], context)
+    if "_age_ratings" in item:
+        _validate_age_ratings(item["_age_ratings"], context)
+
+
 def validate_release(release: dict[str, Any]) -> None:
     if release.get("schema_version") != 2:
         raise ValidationError("Unsupported release schema; expected schema_version 2")
@@ -147,6 +169,7 @@ def validate_release(release: dict[str, Any]) -> None:
             metadata = item.get("metadata")
             if not isinstance(metadata, dict):
                 raise ValidationError(f"Item {item.get('id')!r} has invalid metadata")
+            _validate_item_age_ratings(item, f"Item {item.get('id')!r}")
 
             _validate_source_attribution(
                 item.get("source_attribution"),
@@ -156,3 +179,29 @@ def validate_release(release: dict[str, Any]) -> None:
             ranking = item.get("ranking")
             if not isinstance(ranking, dict):
                 raise ValidationError(f"Item {item.get('id')!r} has invalid ranking")
+
+
+    # Provider shelf items are validated separately because their metadata is
+    # optional, unlike the metadata object required by global row items.
+    provider_shelves = release.get("provider_shelves") or []
+    if not isinstance(provider_shelves, list):
+        raise ValidationError("Release provider_shelves must be a list")
+    for regional in provider_shelves:
+        if not isinstance(regional, dict):
+            raise ValidationError("Release contains an invalid regional shelf")
+        shelves = regional.get("shelves", [])
+        if not isinstance(shelves, list):
+            raise ValidationError("Regional provider shelves must be a list")
+        for shelf in shelves:
+            if not isinstance(shelf, dict):
+                raise ValidationError("Regional provider shelf must be an object")
+            shelf_items = shelf.get("items", [])
+            if not isinstance(shelf_items, list):
+                raise ValidationError("Provider shelf items must be a list")
+            for item in shelf_items:
+                if not isinstance(item, dict):
+                    raise ValidationError("Provider shelf contains a non-object item")
+                _validate_item_age_ratings(
+                    item,
+                    f"Provider shelf item {item.get('id')!r}",
+                )

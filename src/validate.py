@@ -180,7 +180,6 @@ def validate_release(release: dict[str, Any]) -> None:
             if not isinstance(ranking, dict):
                 raise ValidationError(f"Item {item.get('id')!r} has invalid ranking")
 
-
     # Provider shelf items are validated separately because their metadata is
     # optional, unlike the metadata object required by global row items.
     provider_shelves = release.get("provider_shelves") or []

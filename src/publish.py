@@ -215,7 +215,6 @@ def _slim_shelf_item(source: dict):
         "year",
         "release_date",
         "images",
-        "metadata",
         "popularity",
         "rating",
         "vote_count",
@@ -231,7 +230,10 @@ def _slim_shelf_item(source: dict):
     item = {key: source[key] for key in allowed if key in source}
     if not item.get("details_path"):
         raise ValueError(f"Provider shelf item {item.get('id')!r} has no details_path")
-    return _attach_age_ratings(item, source)
+    age_ratings = source.get("_age_ratings")
+    if isinstance(age_ratings, dict) and age_ratings:
+        item["metadata"] = {"age_ratings": dict(age_ratings)}
+    return item
 
 
 def publish_release(release, output_dir):

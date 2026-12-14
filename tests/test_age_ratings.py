@@ -98,9 +98,9 @@ def _shelf_item(media_type, title):
     }
 
 
-def _enriched_release(monkeypatch):
+def _enriched_release(monkeypatch, movie_full=None):
     monkeypatch.setenv("TMDB_WATCH_REGIONS", "SE,GB")
-    movie_enrichment = _enrichment(_movie_full())
+    movie_enrichment = _enrichment(movie_full if movie_full is not None else _movie_full())
     series_enrichment = _enrichment(_series_full())
     rows = [
         {
@@ -235,18 +235,17 @@ def test_only_nr_and_empty_ratings_are_omitted_without_empty_metadata(monkeypatc
     assert "metadata" not in shelf_item
 
 
-def test_slim_shelf_item_attaches_age_ratings_and_preserves_metadata():
+def test_slim_shelf_item_adds_only_age_ratings_and_keeps_existing_fields():
     source = {
         "id": "movie:tmdb:101",
         "details_path": "details/example.json",
-        "metadata": {"overview": "Existing summary", "genres": ["Drama"]},
         "_age_ratings": {"SE": "11", "US": "PG-13"},
     }
     slim = _slim_shelf_item(source)
-    assert slim["metadata"] == {
-        "overview": "Existing summary",
-        "genres": ["Drama"],
-        "age_ratings": {"SE": "11", "US": "PG-13"},
+    assert slim == {
+        "id": "movie:tmdb:101",
+        "details_path": "details/example.json",
+        "metadata": {"age_ratings": {"SE": "11", "US": "PG-13"}},
     }
 
 
@@ -278,62 +277,70 @@ def test_movie_and_series_with_same_tmdb_id_get_distinct_published_ratings(
     assert shelf_items["series"]["metadata"]["age_ratings"] == {"SE": "16", "US": "TV-MA"}
 
 
-def test_shelf_without_enriched_entry_has_no_age_rating_and_no_network_call(
-    monkeypatch
-):
-    calls = []
-
-    def no_network(*args, **kwargs):
-        calls.append((args, kwargs))
-        raise AssertionError("Age-rating publication must not make a TMDB request")
-
-    monkeypatch.setattr("src.tmdb_enrichment.requests.get", no_network)
+def test_unenriched_shelf_item_raises_existing_missing_enrichment_error(monkeypatch):
+    monkeypatch.setattr(
+        "src.tmdb_enrichment.requests.get",
+        lambda *args, **kwargs: pytest.fail("No network calls expected"),
+    )
     row = {
-        "id": "popular-movies",
-        "name": "Popular movies",
-        "type": "movie",
+        "id": "popular-movies", "name": "Popular movies", "type": "movie",
         "source_lists": ["popular_movies"],
     }
     snapshot = _snapshot(
-        "movie",
-        {"id": 1, "tmdb_id": "1", "title": "Existing row title"},
+        "movie", {"id": 1, "tmdb_id": "1", "title": "Existing row title"},
         "popular_movies",
     )
     shelf = {
-        "id": "netflix:movie",
-        "service_key": "netflix",
-        "provider_id": 8,
-        "provider_name": "Netflix",
-        "provider_logo": None,
-        "media_kind": "movie",
-        "title": "Top 10 on Netflix",
-        "display_mode": "top_10",
-        "availability_status": "fresh",
-        "availability_updated_at": NOW.isoformat(),
+        "id": "netflix:movie", "service_key": "netflix", "provider_id": 8,
+        "provider_name": "Netflix", "provider_logo": None, "media_kind": "movie",
+        "title": "Top 10 on Netflix", "display_mode": "top_10",
+        "availability_status": "fresh", "availability_updated_at": NOW.isoformat(),
         "items": [{
-            "id": "movie:tmdb:999",
-            "tmdb_id": "999",
-            "media_kind": "movie",
-            "title": "Unenriched Discover title",
-            "year": "2024",
-            "images": {},
+            "id": "movie:tmdb:999", "tmdb_id": "999", "media_kind": "movie",
+            "title": "Unenriched Discover title", "year": "2024", "images": {},
             "rank": 1,
         }],
     }
-    release = build_release(
-        [row],
-        [snapshot],
-        NOW,
-        watch_regions=[{"iso_code": "SE", "english_name": "Sweden"}],
-        provider_shelves={"SE": [shelf]},
-    )
+    with pytest.raises(ValueError, match="Missing TMDB enrichment for provider shelf item movie:999"):
+        build_release(
+            [row], [snapshot], NOW,
+            watch_regions=[{"iso_code": "SE", "english_name": "Sweden"}],
+            provider_shelves={"SE": [shelf]},
+        )
+
+
+def test_enriched_shelf_with_no_usable_certifications_omits_metadata_and_makes_no_calls(
+    monkeypatch, tmp_path
+):
+    calls = []
+    def no_network(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("Publish must not perform TMDB network calls")
+    monkeypatch.setattr("src.tmdb_enrichment.requests.get", no_network)
+    empty_full = {"release_dates": {"results": [{
+        "iso_3166_1": "SE",
+        "release_dates": [
+            {"type": 3, "certification": "NR"},
+            {"type": 4, "certification": ""},
+        ],
+    }]}}
+    release = _enriched_release(monkeypatch, movie_full=empty_full)
+    release["rows"] = [row for row in release["rows"] if row["media_kind"] == "movie"]
+    release["provider_shelves"] = [{
+        "region": "SE",
+        "shelves": [{
+            "id": "netflix:movie", "service_key": "netflix", "provider_id": 8,
+            "provider_name": "Netflix", "provider_logo": None, "media_kind": "movie",
+            "title": "Top 10 on Netflix", "display_mode": "top_10",
+            "availability_status": "fresh", "availability_updated_at": NOW.isoformat(),
+            "items": [_shelf_item("movie", "Age Rated Film")],
+        }],
+    }]
     shelf_item = release["provider_shelves"][0]["shelves"][0]["items"][0]
     assert "_age_ratings" not in shelf_item
-
-    from src.publish import _slim_shelf_item
-
-    published_item = _slim_shelf_item(shelf_item)
-    assert "metadata" not in published_item
+    published = _slim_shelf_item(shelf_item)
+    assert "metadata" not in published
+    publish_release(release, tmp_path)
     assert calls == []
 
 
@@ -372,6 +379,24 @@ def test_age_rating_shape_is_flat_iso_map_with_non_empty_strings(monkeypatch):
     assert all(isinstance(value, str) and value.strip() for value in ratings.values())
     assert all(not isinstance(value, (dict, list)) for value in ratings.values())
 
+
+
+
+def test_full_publish_recursively_contains_no_internal_age_rating_keys(monkeypatch, tmp_path):
+    release = _enriched_release(monkeypatch)
+    calls = []
+    def blocked(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("Publish must not call TMDB")
+    monkeypatch.setattr("src.tmdb_enrichment.requests.get", blocked)
+    manifest_path = publish_release(release, tmp_path)
+    published_root = manifest_path.parent
+    json_files = list(published_root.rglob("*.json"))
+    assert json_files
+    for path in json_files:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        assert "_age_ratings" not in json.dumps(payload, ensure_ascii=False), path
+    assert calls == []
 
 def test_validate_accepts_optional_age_ratings_on_rows_and_shelves(monkeypatch):
     release = _enriched_release(monkeypatch)

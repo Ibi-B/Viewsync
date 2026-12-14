@@ -333,7 +333,7 @@ def test_enriched_shelf_with_no_usable_certifications_omits_metadata_and_makes_n
             "provider_name": "Netflix", "provider_logo": None, "media_kind": "movie",
             "title": "Top 10 on Netflix", "display_mode": "top_10",
             "availability_status": "fresh", "availability_updated_at": NOW.isoformat(),
-            "items": [_shelf_item("movie", "Age Rated Film")],
+            "items": [dict(_shelf_item("movie", "Age Rated Film"), details_path=release["rows"][0]["items"][0]["details_path"])],
         }],
     }]
     shelf_item = release["provider_shelves"][0]["shelves"][0]["items"][0]

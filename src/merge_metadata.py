@@ -35,6 +35,91 @@ def rating_number(value):
     return number if math.isfinite(number) and 0 <= number <= 10 else None
 
 
+_IGNORED_AGE_RATINGS = {"nr", "not rated", "unrated", "n/a"}
+_RELEASE_TYPE_PRIORITY = {3: 0, 4: 1, 5: 2, 6: 3}
+
+
+def _usable_age_rating(value):
+    if not isinstance(value, str):
+        return None
+    rating = value.strip()
+    if not rating or rating.casefold() in _IGNORED_AGE_RATINGS:
+        return None
+    return rating
+
+
+def age_ratings_by_region(media_type, tmdb_full, configured_regions=None):
+    """Return TMDB certifications for the configured watch regions only."""
+    if not isinstance(tmdb_full, dict):
+        return {}
+
+    if configured_regions is None:
+        # Keep age-rating coverage aligned with the same configured regions
+        # used by regional provider discovery, without copying its defaults.
+        from .tmdb_enrichment import _configured_regions
+
+        regions = _configured_regions()
+    else:
+        regions = list(configured_regions)
+
+    allowed = {
+        str(region).strip().upper()
+        for region in regions
+        if re.fullmatch(r"[A-Za-z]{2}", str(region).strip())
+    }
+    allowed.add("US")
+
+    ratings = {}
+    if media_type == "movie":
+        release_dates = tmdb_full.get("release_dates")
+        results = release_dates.get("results", []) if isinstance(release_dates, dict) else []
+        candidates = {}
+        for region_entry in results if isinstance(results, list) else []:
+            if not isinstance(region_entry, dict):
+                continue
+            region = str(region_entry.get("iso_3166_1") or "").strip().upper()
+            if region not in allowed:
+                continue
+            releases = region_entry.get("release_dates")
+            if not isinstance(releases, list):
+                continue
+            for index, release in enumerate(releases):
+                if not isinstance(release, dict):
+                    continue
+                certification = _usable_age_rating(release.get("certification"))
+                if certification is None:
+                    continue
+                try:
+                    release_type = int(release.get("type"))
+                except (TypeError, ValueError):
+                    release_type = None
+                priority = _RELEASE_TYPE_PRIORITY.get(release_type, 4)
+                candidates.setdefault(region, []).append(
+                    (priority, index, certification)
+                )
+        for region, values in candidates.items():
+            ratings[region] = min(values, key=lambda value: (value[0], value[1]))[2]
+        return ratings
+
+    if media_type == "series":
+        content_ratings = tmdb_full.get("content_ratings")
+        results = (
+            content_ratings.get("results", [])
+            if isinstance(content_ratings, dict)
+            else []
+        )
+        for entry in results if isinstance(results, list) else []:
+            if not isinstance(entry, dict):
+                continue
+            region = str(entry.get("iso_3166_1") or "").strip().upper()
+            if region not in allowed or region in ratings:
+                continue
+            rating = _usable_age_rating(entry.get("rating"))
+            if rating is not None:
+                ratings[region] = rating
+    return ratings
+
+
 def _normalise_genres(incoming, media_type):
     raw_genres = incoming.get("genres")
     if isinstance(raw_genres, str):
@@ -91,6 +176,10 @@ def merge_item(media_type, existing, incoming, provider_id):
 
     identity = media_identity(media_type, incoming, provider_id)
     merged = dict(existing or {})
+    if isinstance(details, dict):
+        age_ratings = age_ratings_by_region(media_type, details)
+        if age_ratings:
+            merged["_age_ratings"] = age_ratings
     merged.update(id=identity['id'], type=media_type)
     ids = dict(merged.get('ids', {}))
     for key in ('imdb', 'tmdb'):

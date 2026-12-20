@@ -52,6 +52,7 @@ def test_valid_release_passes_contract_validation():
     assert release["schema_version"] == 2
     assert release["rows"][0]["items"][0]["media_kind"] == "movie"
     assert release["rows"][0]["items"][0]["source_attribution"][0]["freshness"] == "fresh"
+    assert "people_path_template" not in release
 
 
 def test_release_rejects_unsupported_schema_version():

@@ -4,6 +4,7 @@ import json
 import re
 from pathlib import Path, PurePosixPath
 
+from .credit_indexes import publish_credit_reverse_indexes
 from .validate import validate_release
 
 MAX_PUBLISHED_JSON_BYTES = 4 * 1024 * 1024
@@ -288,6 +289,17 @@ def publish_release(release, output_dir):
     targets = []
     referenced_details = set()
 
+    reverse_templates, reverse_targets, _ = publish_credit_reverse_indexes(
+        item_details,
+        directory=directory,
+        release_id=release_id,
+        generated_at=str(release["generated_at"]),
+        write_json_fn=write_json,
+        max_bytes=MAX_PUBLISHED_JSON_BYTES,
+    )
+    manifest.update(reverse_templates)
+    targets.extend(reverse_targets)
+
     for row in release["rows"]:
         row_id = safe_component(row["id"])
         row_path = directory / "rows" / f"{row_id}.json"
@@ -409,6 +421,43 @@ def publication_size_report(output_dir):
     files = sorted(root.rglob("*.json"))
     sizes = [(path, path.stat().st_size) for path in files]
     maximum = max(sizes, key=lambda pair: pair[1], default=(None, 0))
+    by_class: dict[str, dict[str, int]] = {
+        name: {"count": 0, "total_bytes": 0}
+        for name in (
+            "details",
+            "details_parts",
+            "rows",
+            "provider_shelves",
+            "people",
+            "companies",
+            "networks",
+            "manifests",
+            "other",
+        )
+    }
+    for path, size in sizes:
+        rel = path.relative_to(root).as_posix()
+        if rel.startswith("details/parts/"):
+            cls = "details_parts"
+        elif rel.startswith("details/"):
+            cls = "details"
+        elif "/rows/" in rel:
+            cls = "rows"
+        elif "/provider-shelves/" in rel:
+            cls = "provider_shelves"
+        elif "/people/" in rel:
+            cls = "people"
+        elif "/companies/" in rel:
+            cls = "companies"
+        elif "/networks/" in rel:
+            cls = "networks"
+        elif rel.endswith("manifest.json") or rel == "current.json":
+            cls = "manifests"
+        else:
+            cls = "other"
+        by_class[cls]["count"] += 1
+        by_class[cls]["total_bytes"] += size
+
     return {
         "json_file_count": len(sizes),
         "total_bytes": sum(size for _, size in sizes),
@@ -425,4 +474,5 @@ def publication_size_report(output_dir):
             if size > MAX_PUBLISHED_JSON_BYTES
         ],
         "limit_bytes": MAX_PUBLISHED_JSON_BYTES,
+        "by_class": by_class,
     }

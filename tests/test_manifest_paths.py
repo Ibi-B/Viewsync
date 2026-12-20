@@ -22,6 +22,15 @@ def test_stable_manifest_and_all_links(tmp_path):
         for item in row['items']:
             detail = json.loads((root / item['details_path']).read_text())
             assert detail['id'] == item['id']
+    for key in (
+        'people_path_template',
+        'companies_path_template',
+        'networks_path_template',
+    ):
+        if key in manifest:
+            assert '\\' not in manifest[key]
+            assert not manifest[key].startswith('/')
+            assert manifest[key].startswith(f"releases/{manifest['release_id']}/")
 
 
 def test_release_dates_survive_detail_publication(tmp_path):

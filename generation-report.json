@@ -2,75 +2,82 @@
   "empty_snapshot_count": 0,
   "expired_snapshot_count": 0,
   "expired_snapshots": [],
-  "fetch_failure_count": 0,
-  "fetch_failures": [],
-  "generated_at": "2026-12-24T06:14:17.990699+00:00",
+  "fetch_failure_count": 1,
+  "fetch_failures": [
+    {
+      "error": "404 Client Error: Not Found for url: https://api.themoviedb.org/3/tv/popular?api_key=[REDACTED]&page=1",
+      "partial_response_count": 1,
+      "provider_id": "tmdb",
+      "request_id": "popular_series"
+    }
+  ],
+  "generated_at": "2026-12-24T14:03:07.090707+00:00",
   "publication_sizes": {
     "by_class": {
       "companies": {
-        "count": 57,
-        "total_bytes": 54049
+        "count": 58,
+        "total_bytes": 55293
       },
       "details": {
         "count": 582,
-        "total_bytes": 137105478
+        "total_bytes": 137814491
       },
       "details_parts": {
         "count": 15,
-        "total_bytes": 13979486
+        "total_bytes": 13975720
       },
       "manifests": {
         "count": 2,
-        "total_bytes": 11078
+        "total_bytes": 11106
       },
       "networks": {
-        "count": 58,
-        "total_bytes": 48429
+        "count": 61,
+        "total_bytes": 50151
       },
       "other": {
         "count": 0,
         "total_bytes": 0
       },
       "people": {
-        "count": 225,
-        "total_bytes": 169177
+        "count": 220,
+        "total_bytes": 167057
       },
       "provider_shelves": {
         "count": 8,
-        "total_bytes": 1171550
+        "total_bytes": 1171403
       },
       "rows": {
         "count": 8,
-        "total_bytes": 2221070
+        "total_bytes": 2232714
       }
     },
     "files_over_limit": [],
-    "json_file_count": 955,
+    "json_file_count": 954,
     "limit_bytes": 4194304,
     "maximum_file": "details/parts/0e22c12df0939140e6e4416087aec1ceed38f40a3f9152daf4a45a3f17d8d381.json",
     "maximum_file_bytes": 3362711,
-    "total_bytes": 154760317
+    "total_bytes": 155477935
   },
   "restore_error_count": 0,
   "restore_errors": [],
   "snapshot_count": 6,
   "snapshot_inventory": [
     {
-      "fetched_at": "2026-12-24T06:14:17.990699+00:00",
+      "fetched_at": "2026-12-24T14:03:07.090707+00:00",
       "item_count": 100,
       "list_id": "new_movies",
       "provider_id": "tmdb",
       "request_id": "new_movies"
     },
     {
-      "fetched_at": "2026-12-24T06:14:17.990699+00:00",
+      "fetched_at": "2026-12-24T14:03:07.090707+00:00",
       "item_count": 100,
       "list_id": "new_series",
       "provider_id": "tmdb",
       "request_id": "new_series"
     },
     {
-      "fetched_at": "2026-12-24T06:14:17.990699+00:00",
+      "fetched_at": "2026-12-24T14:03:07.090707+00:00",
       "item_count": 100,
       "list_id": "popular_movies",
       "provider_id": "tmdb",
@@ -84,14 +91,14 @@
       "request_id": "popular_series"
     },
     {
-      "fetched_at": "2026-12-24T06:14:17.990699+00:00",
+      "fetched_at": "2026-12-24T14:03:07.090707+00:00",
       "item_count": 100,
       "list_id": "upcoming_movies",
       "provider_id": "tmdb",
       "request_id": "upcoming_movies"
     },
     {
-      "fetched_at": "2026-12-24T06:14:17.990699+00:00",
+      "fetched_at": "2026-12-24T14:03:07.090707+00:00",
       "item_count": 100,
       "list_id": "upcoming_series",
       "provider_id": "tmdb",
@@ -99,10 +106,10 @@
     }
   ],
   "tmdb_enrichment": {
-    "availability_records_refreshed": 577,
+    "availability_records_refreshed": 580,
     "availability_refresh_hours": 12,
     "detail_refresh_days": 30,
-    "detail_titles_refreshed": 577,
+    "detail_titles_refreshed": 580,
     "failed_items": 0,
     "hard_cache_limit_days": 150,
     "provider_discovery": {
@@ -116,10 +123,10 @@
         "prime-video",
         "skyshowtime"
       ],
-      "provider_catalogue_requests": 0,
-      "provider_discover_requests": 0,
+      "provider_catalogue_requests": 16,
+      "provider_discover_requests": 82,
       "provider_discovery_errors": [],
-      "provider_shelf_regions_reused": 8,
+      "provider_shelf_regions_reused": 0,
       "provider_shelves_expired": 0,
       "provider_shelves_omitted_under_minimum": 0,
       "provider_shelves_published": 82,
@@ -128,7 +135,7 @@
     "stale_refresh_errors": [],
     "unavailable_availability_items": 0,
     "unavailable_detail_items": 0,
-    "unique_tmdb_titles": 577
+    "unique_tmdb_titles": 580
   },
   "tmdb_source_snapshot_retention": {
     "hard_cache_limit_days": 150,

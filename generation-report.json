@@ -4,94 +4,94 @@
   "expired_snapshots": [],
   "fetch_failure_count": 0,
   "fetch_failures": [],
-  "generated_at": "2026-12-26T21:56:01.012357+00:00",
+  "generated_at": "2026-12-27T05:52:23.368154+00:00",
   "publication_sizes": {
     "by_class": {
       "companies": {
-        "count": 60,
-        "total_bytes": 57067
+        "count": 61,
+        "total_bytes": 57056
       },
       "details": {
-        "count": 628,
-        "total_bytes": 139105946
+        "count": 636,
+        "total_bytes": 138254000
       },
       "details_parts": {
         "count": 15,
-        "total_bytes": 13979391
+        "total_bytes": 14006937
       },
       "manifests": {
         "count": 2,
         "total_bytes": 11078
       },
       "networks": {
-        "count": 59,
-        "total_bytes": 51367
+        "count": 56,
+        "total_bytes": 48982
       },
       "other": {
         "count": 0,
         "total_bytes": 0
       },
       "people": {
-        "count": 231,
-        "total_bytes": 172169
+        "count": 224,
+        "total_bytes": 167788
       },
       "provider_shelves": {
         "count": 8,
-        "total_bytes": 1169349
+        "total_bytes": 1169800
       },
       "rows": {
         "count": 8,
-        "total_bytes": 2356220
+        "total_bytes": 2349929
       }
     },
     "files_over_limit": [],
-    "json_file_count": 1011,
+    "json_file_count": 1010,
     "limit_bytes": 4194304,
-    "maximum_file": "details/parts/198ed1c745ddc5767628fc7a5e7112a60458d2af7813ac99a7cf89faef42bed6.json",
-    "maximum_file_bytes": 3362732,
-    "total_bytes": 156902587
+    "maximum_file": "details/parts/a191985560a8199394522627349256c2b4365f6afb02a4406698fa32ff4e7dab.json",
+    "maximum_file_bytes": 3362537,
+    "total_bytes": 156065570
   },
   "restore_error_count": 0,
   "restore_errors": [],
   "snapshot_count": 6,
   "snapshot_inventory": [
     {
-      "fetched_at": "2026-12-26T21:56:01.012357+00:00",
+      "fetched_at": "2026-12-27T05:52:23.368154+00:00",
       "item_count": 100,
       "list_id": "new_movies",
       "provider_id": "tmdb",
       "request_id": "new_movies"
     },
     {
-      "fetched_at": "2026-12-26T21:56:01.012357+00:00",
+      "fetched_at": "2026-12-27T05:52:23.368154+00:00",
       "item_count": 100,
       "list_id": "new_series",
       "provider_id": "tmdb",
       "request_id": "new_series"
     },
     {
-      "fetched_at": "2026-12-26T21:56:01.012357+00:00",
+      "fetched_at": "2026-12-27T05:52:23.368154+00:00",
       "item_count": 100,
       "list_id": "popular_movies",
       "provider_id": "tmdb",
       "request_id": "popular_movies"
     },
     {
-      "fetched_at": "2026-12-26T21:56:01.012357+00:00",
+      "fetched_at": "2026-12-27T05:52:23.368154+00:00",
       "item_count": 100,
       "list_id": "popular_series",
       "provider_id": "tmdb",
       "request_id": "popular_series"
     },
     {
-      "fetched_at": "2026-12-26T21:56:01.012357+00:00",
+      "fetched_at": "2026-12-27T05:52:23.368154+00:00",
       "item_count": 100,
       "list_id": "upcoming_movies",
       "provider_id": "tmdb",
       "request_id": "upcoming_movies"
     },
     {
-      "fetched_at": "2026-12-26T21:56:01.012357+00:00",
+      "fetched_at": "2026-12-27T05:52:23.368154+00:00",
       "item_count": 100,
       "list_id": "upcoming_series",
       "provider_id": "tmdb",
@@ -116,10 +116,10 @@
         "prime-video",
         "skyshowtime"
       ],
-      "provider_catalogue_requests": 0,
-      "provider_discover_requests": 0,
+      "provider_catalogue_requests": 16,
+      "provider_discover_requests": 82,
       "provider_discovery_errors": [],
-      "provider_shelf_regions_reused": 8,
+      "provider_shelf_regions_reused": 0,
       "provider_shelves_expired": 0,
       "provider_shelves_omitted_under_minimum": 0,
       "provider_shelves_published": 82,

@@ -4,28 +4,28 @@
   "expired_snapshots": [],
   "fetch_failure_count": 0,
   "fetch_failures": [],
-  "generated_at": "2026-12-31T19:54:55.066862+00:00",
+  "generated_at": "2027-01-01T07:01:44.551214+00:00",
   "publication_sizes": {
     "by_class": {
       "companies": {
-        "count": 42,
-        "total_bytes": 47220
+        "count": 46,
+        "total_bytes": 50536
       },
       "details": {
-        "count": 555,
-        "total_bytes": 127477379
+        "count": 545,
+        "total_bytes": 127780011
       },
       "details_parts": {
         "count": 10,
-        "total_bytes": 8949081
+        "total_bytes": 8949736
       },
       "manifests": {
         "count": 2,
         "total_bytes": 11078
       },
       "networks": {
-        "count": 55,
-        "total_bytes": 53837
+        "count": 50,
+        "total_bytes": 49528
       },
       "other": {
         "count": 0,
@@ -33,7 +33,7 @@
       },
       "people": {
         "count": 241,
-        "total_bytes": 183185
+        "total_bytes": 183576
       },
       "provider_shelves": {
         "count": 8,
@@ -41,57 +41,57 @@
       },
       "rows": {
         "count": 8,
-        "total_bytes": 2157834
+        "total_bytes": 2121332
       }
     },
     "files_over_limit": [],
-    "json_file_count": 921,
+    "json_file_count": 910,
     "limit_bytes": 4194304,
-    "maximum_file": "details/parts/4c76193fd642cc66ac7c41f32829e2d1cb5b65debc445cc50a55731961356694.json",
+    "maximum_file": "details/parts/61fb845241ca81b38bc29717e602db91ad56164c18be5a2e4af428bd1d4d441a.json",
     "maximum_file_bytes": 3361813,
-    "total_bytes": 140047103
+    "total_bytes": 140313286
   },
   "restore_error_count": 0,
   "restore_errors": [],
   "snapshot_count": 6,
   "snapshot_inventory": [
     {
-      "fetched_at": "2026-12-31T19:54:55.066862+00:00",
+      "fetched_at": "2027-01-01T07:01:44.551214+00:00",
       "item_count": 100,
       "list_id": "new_movies",
       "provider_id": "tmdb",
       "request_id": "new_movies"
     },
     {
-      "fetched_at": "2026-12-31T19:54:55.066862+00:00",
+      "fetched_at": "2027-01-01T07:01:44.551214+00:00",
       "item_count": 100,
       "list_id": "new_series",
       "provider_id": "tmdb",
       "request_id": "new_series"
     },
     {
-      "fetched_at": "2026-12-31T19:54:55.066862+00:00",
+      "fetched_at": "2027-01-01T07:01:44.551214+00:00",
       "item_count": 100,
       "list_id": "popular_movies",
       "provider_id": "tmdb",
       "request_id": "popular_movies"
     },
     {
-      "fetched_at": "2026-12-31T19:54:55.066862+00:00",
+      "fetched_at": "2027-01-01T07:01:44.551214+00:00",
       "item_count": 100,
       "list_id": "popular_series",
       "provider_id": "tmdb",
       "request_id": "popular_series"
     },
     {
-      "fetched_at": "2026-12-31T19:54:55.066862+00:00",
+      "fetched_at": "2027-01-01T07:01:44.551214+00:00",
       "item_count": 100,
       "list_id": "upcoming_movies",
       "provider_id": "tmdb",
       "request_id": "upcoming_movies"
     },
     {
-      "fetched_at": "2026-12-31T19:54:55.066862+00:00",
+      "fetched_at": "2027-01-01T07:01:44.551214+00:00",
       "item_count": 100,
       "list_id": "upcoming_series",
       "provider_id": "tmdb",
@@ -99,10 +99,10 @@
     }
   ],
   "tmdb_enrichment": {
-    "availability_records_refreshed": 553,
+    "availability_records_refreshed": 525,
     "availability_refresh_hours": 12,
     "detail_refresh_days": 30,
-    "detail_titles_refreshed": 553,
+    "detail_titles_refreshed": 525,
     "failed_items": 0,
     "hard_cache_limit_days": 150,
     "provider_discovery": {
@@ -116,10 +116,10 @@
         "prime-video",
         "skyshowtime"
       ],
-      "provider_catalogue_requests": 16,
-      "provider_discover_requests": 82,
+      "provider_catalogue_requests": 0,
+      "provider_discover_requests": 0,
       "provider_discovery_errors": [],
-      "provider_shelf_regions_reused": 0,
+      "provider_shelf_regions_reused": 8,
       "provider_shelves_expired": 0,
       "provider_shelves_omitted_under_minimum": 0,
       "provider_shelves_published": 82,
@@ -128,7 +128,7 @@
     "stale_refresh_errors": [],
     "unavailable_availability_items": 0,
     "unavailable_detail_items": 0,
-    "unique_tmdb_titles": 553
+    "unique_tmdb_titles": 525
   },
   "tmdb_source_snapshot_retention": {
     "hard_cache_limit_days": 150,
